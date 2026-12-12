@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Isaac Pettit | AI Builder Portfolio</title>
+<meta name="claude:search" content="A minimal personal portfolio website with a large hero, About and Work cards, a grid of nine AI project cards (two complete, seven Coming Soon) that open step-by-step and documentation popups, and a contact footer. Soft gray page with white rounded cards, a faint animated background, follows light or dark mode. Also called an AI builder portfolio or personal site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Tokens from the /apple-design skill. Dark values are inferred; the skill does not define dark mode. */
+  :root {
+    --bg:#F5F5F7; --surface:#FFFFFF; --text:#1D1D1F; --text-muted:#6E6E73; --text-nav:#424245;
+    --hairline:#E8E8ED; --link:#0066CC; --label:#B64400; --accent:#810831; --dark:#000000;
+    --radius-card:28px; --radius-pill:980px; --radius-sm:6px;
+    --shadow-card:2px 4px 12px rgba(0,0,0,0.08);
+    --font:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --blob:rgba(110,110,115,0.24); --scrim:rgba(0,0,0,0.32);
+    --link-tint:rgba(0,102,204,0.12); --on-link:#FFFFFF; --nav-bg:rgba(245,245,247,0.72);
+    /* Swatches in the documentation popup always show the skill's light values */
+    --sw-bg:#F5F5F7; --sw-surface:#FFFFFF; --sw-text:#1D1D1F; --sw-muted:#6E6E73; --sw-nav:#424245;
+    --sw-hair:#E8E8ED; --sw-link:#0066CC; --sw-label:#B64400; --sw-accent:#810831; --sw-dark:#000000;
+    --sw-yellow:#FAE492; --sw-sky:#71CFFF; --sw-pink:#FFC1DB; --sw-amber:#FFC54A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#000000; --surface:#1D1D1F; --text:#F5F5F7; --text-muted:#A1A1A6; --text-nav:#D2D2D7;
+      --hairline:#333336; --link:#2997FF; --label:#FF9F0A;
+      --shadow-card:2px 4px 12px rgba(0,0,0,0.5);
+      --blob:rgba(245,245,247,0.12); --scrim:rgba(0,0,0,0.6);
+      --link-tint:rgba(41,151,255,0.18); --nav-bg:rgba(0,0,0,0.72);
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:400 17px/25px var(--font); letter-spacing:-0.374px; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:980px; margin:0 auto; padding:0 24px; }
+  @media (prefers-reduced-motion:no-preference){ html { scroll-behavior:smooth; } }
+  section[id], footer[id], header[id] { scroll-margin-top:56px; }
+  ul, ol { list-style:none; }
+  b, h1, h2, h3, h4 { font-weight:600; }
+  a { color:var(--link); text-decoration:none; overflow-wrap:anywhere; }
+  a:hover { text-decoration:underline; }
+  :focus-visible { outline:2px solid var(--link); outline-offset:3px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+  /* Animated background */
+  .bg { --u:min(1vmax,10px); position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+  .bg span { position:absolute; border-radius:50%; background:radial-gradient(circle at 50% 50%, var(--blob), transparent 68%); filter:blur(40px); will-change:transform; }
+  .bg .b1 { width:calc(60*var(--u)); height:calc(60*var(--u)); top:calc(-20*var(--u)); left:calc(-15*var(--u)); animation:drift1 38s ease-in-out infinite alternate; }
+  .bg .b2 { width:calc(50*var(--u)); height:calc(50*var(--u)); top:25vh; right:calc(-18*var(--u)); animation:drift2 46s ease-in-out infinite alternate; }
+  .bg .b3 { width:calc(55*var(--u)); height:calc(55*var(--u)); bottom:calc(-25*var(--u)); left:15vw; animation:drift3 52s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform:translate(calc(18*var(--u)),calc(12*var(--u))) scale(1.15); } }
+  @keyframes drift2 { to { transform:translate(calc(-20*var(--u)),calc(-10*var(--u))) scale(.9); } }
+  @keyframes drift3 { to { transform:translate(calc(14*var(--u)),calc(-16*var(--u))) scale(1.2); } }
+  .bg .b4 { width:calc(55*var(--u)); height:calc(55*var(--u)); top:0; left:0; opacity:0; transition:opacity .8s ease; }
+  .bg .b4.on { opacity:1; }
+  .bg.paused span { animation-play-state:paused; }
+
+  /* Top nav */
+  .topnav { position:sticky; top:0; z-index:10; background:var(--nav-bg); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); }
+  .nav-in { max-width:980px; margin:0 auto; padding:0 24px; height:48px; display:flex; justify-content:space-between; align-items:center; gap:16px; }
+  .brand { color:var(--text); font-weight:600; font-size:17px; letter-spacing:-0.374px; }
+  .brand:hover { text-decoration:none; }
+  .topnav ul { display:flex; gap:24px; }
+  .topnav ul a { color:var(--text-muted); font-size:14px; line-height:20px; letter-spacing:-0.224px; transition:color .2s ease; }
+  .topnav ul a:hover { color:var(--text); text-decoration:none; }
+  .topnav ul a.active { color:var(--link); font-weight:600; }
+  @media (max-width:480px) { .topnav ul { gap:12px; } .topnav ul a { font-size:13px; } .brand { font-size:15px; } .nav-in { padding:0 20px; } }
+
+  /* Section slider on the left */
+  .rail { position:fixed; left:22px; top:50%; transform:translateY(-50%); z-index:9; }
+  .rail ul { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .rail a { display:block; position:relative; width:8px; height:8px; border-radius:var(--radius-pill); background:var(--text-muted); opacity:.35; transition:height .3s ease, opacity .3s ease, background .3s ease; }
+  .rail a::after { content:""; position:absolute; inset:-8px -10px; }
+  .rail a.active { height:28px; background:var(--link); opacity:1; }
+  .rail .lbl { position:absolute; left:22px; top:50%; transform:translateY(-50%); white-space:nowrap; font-size:12px; line-height:16px; letter-spacing:-0.12px; color:var(--text); background:var(--surface); box-shadow:var(--shadow-card); border-radius:var(--radius-pill); padding:4px 12px; opacity:0; pointer-events:none; transition:opacity .15s ease; }
+  .rail a:hover .lbl, .rail a:focus-visible .lbl { opacity:1; }
+  @media (max-width:1100px) { .rail { display:none; } }
+
+  /* Hero */
+  header { margin-top:clamp(16px,3vw,32px); padding:clamp(48px,9vw,112px) clamp(24px,6vw,72px); background:var(--surface); border-radius:var(--radius-card); box-shadow:var(--shadow-card); }
+  h1 { font-size:clamp(44px,9vw,80px); line-height:1.05; letter-spacing:-1.2px; }
+  h1 .mute { color:var(--text-muted); }
+  .hero-name { margin-top:20px; font-size:28px; line-height:32px; letter-spacing:0.196px; font-weight:600; }
+  .hero-name span { color:var(--text-muted); }
+
+  .hero-cta { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+  .hero-cta .btn { margin-bottom:0; }
+
+  /* Sections */
+  section.band { padding:clamp(40px,6vw,64px) 0; }
+  h2 { font-size:28px; line-height:32px; letter-spacing:0.196px; margin-bottom:24px; }
+  .grid { display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); }
+  .card { background:var(--surface); border-radius:var(--radius-card); box-shadow:var(--shadow-card); padding:28px; display:flex; flex-direction:column; align-items:flex-start; }
+  .card h3 { font-size:17px; line-height:21px; margin-bottom:8px; }
+  .card p { font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--text-muted); }
+  .about { max-width:none; }
+  .about p { color:var(--text); font-size:17px; line-height:25px; }
+  .chip { display:inline-block; font-size:12px; line-height:16px; letter-spacing:-0.12px; background:var(--hairline); color:var(--text-muted); border-radius:var(--radius-pill); padding:4px 12px; margin-bottom:16px; }
+  .chip.done { background:var(--link-tint); color:var(--link); font-weight:600; }
+  .chip.big { font-size:14px; line-height:20px; letter-spacing:-0.224px; padding:8px 15px; color:var(--text); margin:0; }
+  .eyebrow { font-size:12px; line-height:16px; letter-spacing:-0.12px; font-weight:600; color:var(--link); text-transform:uppercase; margin-bottom:16px; padding:4px 0; }
+  .links { margin-top:auto; padding-top:20px; display:flex; flex-wrap:wrap; gap:0 20px; }
+  .links button { background:none; border:0; color:var(--link); font:400 14px/20px var(--font); letter-spacing:-0.224px; cursor:pointer; padding:4px 0; }
+  .links button:hover { text-decoration:underline; }
+
+  /* Where I've worked */
+  .jobs { display:grid; gap:20px; }
+  .job { display:grid; gap:12px 40px; grid-template-columns:minmax(200px,280px) 1fr; align-items:start; }
+  .job h3 { font-size:17px; line-height:21px; margin-bottom:4px; color:var(--link); }
+  .job .when, .roles li { font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--text-muted); }
+  .roles li + li { margin-top:6px; }
+  .roles li b { color:var(--text); display:block; }
+  .job > p { font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--text-muted); max-width:560px; }
+  @media (max-width:700px) { .job { grid-template-columns:1fr; } }
+
+  footer { padding:clamp(40px,6vw,64px) 0 clamp(56px,8vw,96px); }
+  h2 .mute { color:var(--text-muted); display:block; }
+  .btn { display:inline-block; background:var(--link); color:var(--on-link); border-radius:var(--radius-pill); padding:8px 20px; font-size:17px; line-height:25px; letter-spacing:-0.374px; margin-bottom:28px; }
+  .btn:hover { text-decoration:none; opacity:.88; }
+  .btn.ghost { background:transparent; color:var(--text); box-shadow:inset 0 0 0 1px var(--text); }
+  .contact { display:flex; flex-wrap:wrap; gap:8px 28px; }
+  .contact span { color:var(--text-muted); }
+
+  /* Widgets */
+  .upnext { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-top:20px; font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--text-muted); }
+  .rot { display:inline-block; background:var(--link-tint); color:var(--link); font-weight:600; border-radius:var(--radius-pill); padding:4px 14px; transition:opacity .3s ease, transform .3s ease; }
+  .rot.out { opacity:0; transform:translateY(-6px); }
+  .prog { margin-bottom:24px; }
+  .prog-row { font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--text-muted); margin-bottom:8px; }
+  .prog-row b { color:var(--text); }
+  .bar { height:8px; border-radius:var(--radius-pill); background:var(--hairline); overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:var(--link); border-radius:var(--radius-pill); transition:width 1.4s cubic-bezier(.2,.7,.2,1); }
+
+  /* Popup */
+  dialog { margin:auto; width:min(760px,calc(100% - 24px)); max-height:88vh; padding:0; border:0; border-radius:var(--radius-card); background:var(--surface); color:var(--text); box-shadow:var(--shadow-card); overflow:hidden; }
+  dialog[open] { display:flex; flex-direction:column; animation:pop .22s ease-out; }
+  dialog::backdrop { background:var(--scrim); backdrop-filter:blur(8px); }
+  @keyframes pop { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .dlg-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:28px 28px 20px; }
+  .dlg-head h3 { font-size:28px; line-height:32px; letter-spacing:0.196px; }
+  .dlg-head p { color:var(--text-muted); font-size:14px; line-height:20px; letter-spacing:-0.224px; margin-top:4px; }
+  .close { background:var(--hairline); border:0; border-radius:var(--radius-pill); color:var(--text); font:400 14px/20px var(--font); letter-spacing:-0.224px; padding:8px 15px; cursor:pointer; flex:none; }
+  #dlg-body { overflow-y:auto; padding:0 28px 32px; min-height:120px; }
+  #dlg-body > * + * { margin-top:32px; }
+  code { font-family:var(--mono); font-size:13px; letter-spacing:0; }
+  .note { font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--text-muted); margin:8px 0 16px; }
+  h4 { font-size:17px; line-height:21px; margin-bottom:12px; }
+
+  /* Steps */
+  .steps li { display:grid; grid-template-columns:56px 1fr; gap:20px; align-items:center; background:var(--bg); border-radius:var(--radius-card); padding:20px 24px; }
+  .steps li + li { margin-top:12px; }
+  .num { width:56px; height:56px; border-radius:var(--radius-pill); background:var(--link); color:var(--on-link); display:grid; place-items:center; font-weight:600; font-size:24px; line-height:1; }
+  .step { min-width:0; }
+  .step h4 { margin-bottom:4px; }
+  .step p { font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--text-muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chips .chip { margin:0; background:var(--surface); color:var(--text); }
+  .cmd { font-family:var(--mono); font-size:13px; background:var(--text); color:var(--surface); border-radius:var(--radius-sm); padding:4px 10px; }
+
+  /* Documentation */
+  .swgrid { display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+  .swgrid.small { grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); }
+  .sw { display:flex; flex-direction:column; gap:2px; font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+  .sw .blk { height:64px; border-radius:var(--radius-sm); box-shadow:inset 0 0 0 1px var(--hairline); margin-bottom:8px; }
+  .sw code { color:var(--text); }
+  .sw small { font-size:12px; line-height:16px; letter-spacing:-0.12px; color:var(--text-muted); }
+  .trow { display:grid; grid-template-columns:minmax(150px,200px) 1fr; gap:16px; align-items:center; padding:16px 0; border-top:1px solid var(--hairline); }
+  .trow:first-of-type { border-top:0; }
+  .spec { display:flex; flex-direction:column; gap:2px; font-size:14px; line-height:20px; }
+  .spec code { font-size:12px; line-height:16px; color:var(--text-muted); }
+  .t-hero { font-size:clamp(40px,10vw,80px); line-height:1.05; letter-spacing:-1.2px; font-weight:600; overflow-wrap:anywhere; }
+  .t-sec { font-size:28px; line-height:32px; letter-spacing:0.196px; font-weight:600; }
+  .t-body { font-size:17px; line-height:25px; letter-spacing:-0.374px; }
+  .t-small { font-size:14px; line-height:20px; letter-spacing:-0.224px; }
+  .t-cap { font-size:12px; line-height:16px; letter-spacing:-0.12px; }
+  .two b { color:var(--text); } .two span { color:var(--text-muted); }
+  .plain li { font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--text-muted); padding:6px 0; }
+  .plain li b { color:var(--text); }
+  .radii { display:flex; gap:24px; flex-wrap:wrap; margin-top:20px; }
+  .radii div { display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+  .radii span { display:block; background:var(--hairline); height:56px; }
+  .r28 { width:96px; border-radius:var(--radius-card); } .r980 { width:96px; border-radius:var(--radius-pill); } .r6 { width:96px; border-radius:var(--radius-sm); }
+  .radii code { color:var(--text-muted); font-size:12px; }
+  .tags { display:flex; flex-wrap:wrap; gap:10px; }
+  .tags .chip { background:var(--bg); }
+  .two-col { display:grid; gap:24px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .two-col > div > b { display:block; margin-bottom:4px; }
+  .tech code { color:var(--text); background:var(--bg); padding:1px 6px; border-radius:var(--radius-sm); }
+  .prompts li + li { margin-top:20px; }
+  .prompts li > span { display:block; font-size:14px; line-height:20px; font-weight:600; margin-bottom:8px; }
+  .prompt { background:var(--bg); border-radius:var(--radius-card); padding:16px 20px; display:flex; gap:16px; align-items:flex-start; }
+  .prompt code { flex:1; font-family:var(--font); font-size:14px; line-height:20px; letter-spacing:-0.224px; color:var(--text); }
+  .prompt button { flex:none; background:var(--surface); color:var(--link); border:0; border-radius:var(--radius-pill); font:400 14px/20px var(--font); letter-spacing:-0.224px; padding:4px 14px; cursor:pointer; }
+  @media (max-width:600px) { .trow { grid-template-columns:1fr; gap:8px; } .dlg-head, #dlg-body { padding-left:20px; padding-right:20px; } }
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></div>
+  <nav class="topnav" aria-label="Main">
+    <div class="nav-in">
+      <a class="brand" href="#top">Isaac Pettit</a>
+      <ul>
+        <li><a href="#about" data-sec="about">About</a></li>
+        <li><a href="#work" data-sec="work">Work</a></li>
+        <li><a href="#projects" data-sec="projects">AI Projects</a></li>
+        <li><a href="#contact" data-sec="contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+  <nav class="rail" aria-label="Page sections">
+    <ul>
+      <li><a href="#about" data-sec="about" aria-label="About"><span class="lbl">About</span></a></li>
+      <li><a href="#work" data-sec="work" aria-label="Work"><span class="lbl">Work</span></a></li>
+      <li><a href="#experience" data-sec="experience" aria-label="Where I've Worked"><span class="lbl">Where I've Worked</span></a></li>
+      <li><a href="#projects" data-sec="projects" aria-label="AI Projects"><span class="lbl">AI Projects</span></a></li>
+      <li><a href="#contact" data-sec="contact" aria-label="Contact"><span class="lbl">Contact</span></a></li>
+    </ul>
+  </nav>
+  <div class="wrap">
+    <header id="top">
+      <h1>AI Builder <span class="mute">Portfolio</span></h1>
+      <p class="hero-name">Isaac Pettit <span>Product Manager</span></p>
+      <div class="hero-cta">
+        <a class="btn" href="#projects">See my builds</a>
+        <a class="btn ghost" href="#contact">Get in touch</a>
+      </div>
+    </header>
+    <main>
+      <section class="band" id="about" aria-labelledby="about-h">
+        <h2 id="about-h">Hi, I'm Isaac.</h2>
+        <div class="card about"><p>I'm a product manager with a background in strategy who wants to get more done, help businesses work better, and build great products. These days I'm learning how to build with AI, because I think it can help with all three. This is where I'll show you what I make.</p><div class="upnext"><span>Up next:</span><span class="rot">Voice Guide Skill</span></div></div>
+      </section>
+      <section class="band" id="work" aria-labelledby="work-h">
+        <h2 id="work-h">Work</h2>
+        <ul class="grid">
+        <li class="card"><h3>Building with AI</h3><p>Learning to automate real tasks and vibecode working tools, one project at a time.</p></li>
+        <li class="card"><h3>Product management and strategy</h3><p>Figuring out which problems are worth solving, then working across teams to build the right thing.</p></li>
+        <li class="card"><h3>AI for small and midsize businesses</h3><p>Exploring how practical automations can save teams time and improve how they work.</p></li>
+        </ul>
+      </section>
+      <section class="band" id="experience" aria-labelledby="exp-h">
+        <h2 id="exp-h">Where I've Worked</h2>
+        <div class="jobs">
+          <div class="card job">
+            <div>
+              <h3>Herff Jones</h3>
+              <ul class="roles">
+                <li><b>Product Manager</b>Dec 2024 - Present</li>
+                <li><b>Associate Product Manager</b>Oct 2023 - Dec 2024</li>
+                <li><b>Strategy and Transformation Analyst</b>May 2022 - Oct 2023</li>
+              </ul>
+            </div>
+            <p>Moved from analyst to product manager across diplomas, covers, and medals and awards. Led the jewelry and diploma SKU cut, reducing SKUs by 40%, to kick off a multi-million dollar systems transformation, and piloted local diploma production. Accelerated StageClip's scale-up from launch to $300K+ in annual revenue through strategic and financial analysis. Led a vendor transition that saved the medals program from cancellation and brought in over $700K a year.</p>
+          </div>
+          <div class="card job">
+            <div>
+              <h3>Pura</h3>
+              <ul class="roles"><li><b>Business Analyst</b>Sep 2021 - Apr 2022</li></ul>
+            </div>
+            <p>Led a five-person consulting team that built and presented a new pricing strategy to executives. Our subscription recommendations extended average customer tenure by four months and customer lifetime value by 78%.</p>
+          </div>
+          <div class="card job">
+            <div>
+              <h3>CrowdStorage</h3>
+              <ul class="roles"><li><b>Strategy Analyst</b>May 2020 - Sep 2021</li></ul>
+            </div>
+            <p>Researched 100+ companies and set up 10+ expert interviews that produced $1M+ in new sales leads. Analyzed pricing at 35 competitors to shape the go-to-market model, and investigated cloud storage in crypto mining, which shaped a strategy that drove $300K of revenue in the first three months.</p>
+          </div>
+        </div>
+      </section>
+      <section class="band" id="projects" aria-labelledby="ai-h">
+        <h2 id="ai-h">AI Projects</h2>
+        <div class="prog"><div class="prog-row"><b></b></div><div class="bar" aria-hidden="true"><i></i></div></div>
+        <ul class="grid">
+        <li class="card">
+          <span class="chip done">Complete</span>
+          <h3>Design System Skill</h3>
+          <p>A reusable skill that keeps what I make looking consistent.</p>
+          <div class="links"><button type="button" data-key="design-how" data-project="Design System Skill" data-kind="How I Built This" aria-haspopup="dialog">How I Built This<span class="sr">: Design System Skill</span></button><button type="button" data-key="design-docs" data-project="Design System Skill" data-kind="Documentation" aria-haspopup="dialog">Documentation<span class="sr">: Design System Skill</span></button></div>
+        </li>
+        <li class="card">
+          <span class="chip done">Complete</span>
+          <h3>Portfolio Website</h3>
+          <p>This site: one place to show everything I build.</p>
+          <div class="links"><button type="button" data-key="portfolio-how" data-project="Portfolio Website" data-kind="How I Built This" aria-haspopup="dialog">How I Built This<span class="sr">: Portfolio Website</span></button><button type="button" data-key="portfolio-docs" data-project="Portfolio Website" data-kind="Documentation" aria-haspopup="dialog">Documentation<span class="sr">: Portfolio Website</span></button></div>
+        </li>
+        <li class="card">
+          <span class="chip">Coming Soon</span>
+          <h3>Voice Guide Skill</h3>
+          <p>A guide that helps AI drafts sound like me.</p>
+          <div class="links"><button type="button" data-key="voice-how" data-project="Voice Guide Skill" data-kind="How I Built This" aria-haspopup="dialog">How I Built This<span class="sr">: Voice Guide Skill</span></button><button type="button" data-key="voice-docs" data-project="Voice Guide Skill" data-kind="Documentation" aria-haspopup="dialog">Documentation<span class="sr">: Voice Guide Skill</span></button></div>
+        </li>
+        <li class="card">
+          <span class="chip">Coming Soon</span>
+          <h3>Email Manager Scheduled Task</h3>
+          <p>A scheduled task to help keep my inbox under control.</p>
+          <div class="links"><button type="button" data-key="email-how" data-project="Email Manager Scheduled Task" data-kind="How I Built This" aria-haspopup="dialog">How I Built This<span class="sr">: Email Manager Scheduled Task</span></button><button type="button" data-key="email-docs" data-project="Email Manager Scheduled Task" data-kind="Documentation" aria-haspopup="dialog">Documentation<span class="sr">: Email Manager Scheduled Task</span></button></div>
+        </li>
+        <li class="card">
+          <span class="chip">Coming Soon</span>
+          <h3>Spreadsheet Analysis</h3>
+          <p>Using AI to turn raw spreadsheet data into useful answers.</p>
+          <div class="links"><button type="button" data-key="spreadsheet-how" data-project="Spreadsheet Analysis" data-kind="How I Built This" aria-haspopup="dialog">How I Built This<span class="sr">: Spreadsheet Analysis</span></button><button type="button" data-key="spreadsheet-docs" data-project="Spreadsheet Analysis" data-kind="Documentation" aria-haspopup="dialog">Documentation<span class="sr">: Spreadsheet Analysis</span></button></div>
+        </li>
+        <li class="card">
+          <span class="chip">Coming Soon</span>
+          <h3>Data Analysis Presentation</h3>
+          <p>Turning data findings into a clear story people can act on.</p>
+          <div class="links"><button type="button" data-key="dataviz-how" data-project="Data Analysis Presentation" data-kind="How I Built This" aria-haspopup="dialog">How I Built This<span class="sr">: Data Analysis Presentation</span></button><button type="button" data-key="dataviz-docs" data-project="Data Analysis Presentation" data-kind="Documentation" aria-haspopup="dialog">Documentation<span class="sr">: Data Analysis Presentation</span></button></div>
+        </li>
+        <li class="card">
+          <span class="chip">Coming Soon</span>
+          <h3>File Organization Process</h3>
+          <p>A repeatable way to sort and tidy files with AI.</p>
+          <div class="links"><button type="button" data-key="files-how" data-project="File Organization Process" data-kind="How I Built This" aria-haspopup="dialog">How I Built This<span class="sr">: File Organization Process</span></button><button type="button" data-key="files-docs" data-project="File Organization Process" data-kind="Documentation" aria-haspopup="dialog">Documentation<span class="sr">: File Organization Process</span></button></div>
+        </li>
+        <li class="card">
+          <span class="chip">Coming Soon</span>
+          <h3>AI Context File</h3>
+          <p>Background I give AI so its help fits how I work.</p>
+          <div class="links"><button type="button" data-key="context-how" data-project="AI Context File" data-kind="How I Built This" aria-haspopup="dialog">How I Built This<span class="sr">: AI Context File</span></button><button type="button" data-key="context-docs" data-project="AI Context File" data-kind="Documentation" aria-haspopup="dialog">Documentation<span class="sr">: AI Context File</span></button></div>
+        </li>
+        <li class="card">
+          <span class="chip">Coming Soon</span>
+          <h3>Skills Library</h3>
+          <p>A collection of reusable skills for recurring tasks.</p>
+          <div class="links"><button type="button" data-key="library-how" data-project="Skills Library" data-kind="How I Built This" aria-haspopup="dialog">How I Built This<span class="sr">: Skills Library</span></button><button type="button" data-key="library-docs" data-project="Skills Library" data-kind="Documentation" aria-haspopup="dialog">Documentation<span class="sr">: Skills Library</span></button></div>
+        </li>
+        </ul>
+      </section>
+    </main>
+    <footer id="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">Let's talk.</h2>
+      <a class="btn" href="mailto:pettit.isaac.r@gmail.com">Email me</a>
+      <div class="contact">
+        <a href="mailto:pettit.isaac.r@gmail.com">pettit.isaac.r@gmail.com</a>
+        <a href="https://www.linkedin.com/in/isaacpettit/" target="_blank" rel="noopener">LinkedIn</a>
+        <span>Salt Lake City area</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <div class="dlg-head">
+      <div><h3 id="dlg-title"></h3><p id="dlg-sub"></p></div>
+      <button type="button" class="close">Close</button>
+    </div>
+    <div id="dlg-body"></div>
+  </dialog>
+
+  <template id="t-design-how"><ol class="steps"><li><span class="num">1</span><div class="step"><h4>Found an inspiration website</h4><p>I picked a site whose look I wanted my work to have: the Apple Store.</p><div class="chips"><span class="chip">apple.com/store</span></div></div></li><li><span class="num">2</span><div class="step"><h4>Had Claude pull the design elements from the site</h4><p>Claude opened the page and measured what makes it look the way it does.</p><div class="chips"><span class="chip">Colors</span><span class="chip">Fonts</span><span class="chip">Type sizes</span><span class="chip">Spacing</span><span class="chip">Vibe words</span></div></div></li><li><span class="num">3</span><div class="step"><h4>Used /skill-creator to turn it into a reusable skill</h4><p>The measurements became a single skill file with exact values and rules.</p><div class="chips"><span class="cmd">/skill-creator</span></div></div></li><li><span class="num">4</span><div class="step"><h4>Now it works everywhere</h4><p>Type the skill name and every build matches my style: sites, slides, dashboards.</p><div class="chips"><span class="cmd">/apple-design</span></div></div></li></ol></template>
+  <template id="t-design-docs">
+<section class="doc"><h4>Colors</h4>
+  <div class="swgrid"><div class="sw"><span class="blk" style="background:var(--sw-bg)"></span><b>--bg</b><code>#F5F5F7</code><small>Page, dominant surface</small></div><div class="sw"><span class="blk" style="background:var(--sw-surface)"></span><b>--surface</b><code>#FFFFFF</code><small>Cards, panels</small></div><div class="sw"><span class="blk" style="background:var(--sw-text)"></span><b>--text</b><code>#1D1D1F</code><small>Primary text</small></div><div class="sw"><span class="blk" style="background:var(--sw-muted)"></span><b>--text-muted</b><code>#6E6E73</code><small>Captions, secondary headings</small></div><div class="sw"><span class="blk" style="background:var(--sw-nav)"></span><b>--text-nav</b><code>#424245</code><small>Nav and heading variant</small></div><div class="sw"><span class="blk" style="background:var(--sw-hair)"></span><b>--hairline</b><code>#E8E8ED</code><small>Dividers, chip fills</small></div><div class="sw"><span class="blk" style="background:var(--sw-link)"></span><b>--link</b><code>#0066CC</code><small>Links and CTAs</small></div><div class="sw"><span class="blk" style="background:var(--sw-label)"></span><b>--label</b><code>#B64400</code><small>Small eyebrow labels</small></div><div class="sw"><span class="blk" style="background:var(--sw-accent)"></span><b>--accent</b><code>#810831</code><small>Hero accent, swappable</small></div><div class="sw"><span class="blk" style="background:var(--sw-dark)"></span><b>--dark</b><code>#000000</code><small>Optional dark bands</small></div></div>
+  <p class="note">Playful promo swatches, for imagery and tiles only, never interface chrome.</p>
+  <div class="swgrid small"><div class="sw"><span class="blk" style="background:var(--sw-yellow)"></span><b>Yellow</b><code>#FAE492</code></div><div class="sw"><span class="blk" style="background:var(--sw-sky)"></span><b>Sky</b><code>#71CFFF</code></div><div class="sw"><span class="blk" style="background:var(--sw-pink)"></span><b>Pink</b><code>#FFC1DB</code></div><div class="sw"><span class="blk" style="background:var(--sw-amber)"></span><b>Amber</b><code>#FFC54A</code></div></div></section>
+<section class="doc"><h4>Typography</h4>
+  <p class="note">Stack: SF Pro on Apple devices, Inter elsewhere. Only weights 400 and 600. Sentence case.</p>
+  <div class="trow"><div class="spec"><b>Hero H1</b><code>80px / 600 / 84px / -1.2px</code></div><div class="t-hero">Hero headline</div></div><div class="trow"><div class="spec"><b>Section headline</b><code>28px / 600 / 32px / +0.196px</code></div><div class="t-sec">Section headline</div></div><div class="trow"><div class="spec"><b>Body large, UI</b><code>17px / 400 or 600 / 21-25px / -0.374px</code></div><div class="t-body">Body large for interface text and paragraphs</div></div><div class="trow"><div class="spec"><b>Body small</b><code>14px / 400 / 18-20px / -0.224px</code></div><div class="t-small">Body small for secondary copy and links</div></div><div class="trow"><div class="spec"><b>Caption, footer</b><code>12px / 400 / 16px / -0.12px</code></div><div class="t-cap">Caption and footer text</div></div>
+  <p class="note">Signature move, the two-tone headline: <span class="two"><b>The latest.</b> <span>Wonderful and colorful choices.</span></span></p></section>
+<section class="doc"><h4>Layout principles</h4>
+  <ul class="plain">
+    <li><b>Mobile-first, single column.</b> Each section is a full-width band on the soft gray page, with generous whitespace between bands.</li>
+    <li><b>Left-aligned text.</b> Body paragraphs are never centered.</li>
+    <li><b>White cards on gray.</b> 28px corners, a soft shadow, no border.</li>
+    <li><b>Shelf.</b> Browsable content is a row of cards with the next one partly visible.</li>
+    <li><b>Pills and chips.</b> Fully round, 14px text, 8px 15px padding.</li>
+    <li><b>Links.</b> Blue, no underline until hover.</li>
+    <li><b>Nav.</b> Sticky, small and translucent.</li>
+    <li><b>Imagery.</b> Subject on a clean field with lots of padding; flat neutral placeholders when no image is supplied.</li>
+  </ul>
+  <div class="radii"><div><span class="r28"></span><code>28px cards</code></div><div><span class="r980"></span><code>980px pills</code></div><div><span class="r6"></span><code>6px small</code></div></div></section>
+<section class="doc"><h4>Vibe</h4>
+  <div class="tags"><span class="chip big">Minimal</span><span class="chip big">Airy</span><span class="chip big">Precise</span><span class="chip big">Confident</span><span class="chip big">Polished</span></div></section>
+<section class="doc"><h4>Do and don't</h4>
+  <div class="two-col"><div><b>Do</b><ul class="plain"><li>Whitespace and one idea per section</li><li>Two-tone headlines</li><li>White rounded cards on soft gray</li><li>Restrained color, one accent per view</li></ul></div>
+  <div><b>Don't</b><ul class="plain"><li>Gradients or borders on cards</li><li>Weights above 600</li><li>Centered body paragraphs</li><li>Extra radii or pure black body text</li></ul></div></div>
+  <p class="note">Source: my saved /apple-design skill, built from apple.com/store (measured December 2026).</p></section>
+</template>
+  <template id="t-portfolio-how"><ol class="steps"><li><span class="num">1</span><div class="step"><h4>Started with a simple scaffolded HTML page</h4><p>One self-contained file with a hero, About, Work, a project grid and a contact footer.</p><div class="chips"><span class="chip">One HTML file</span></div></div></li><li><span class="num">2</span><div class="step"><h4>Claude interviewed me and read my resume</h4><p>My answers and resume gave Claude my real background, so nothing was invented.</p><div class="chips"><span class="chip">Interview</span><span class="chip">Resume PDF</span></div></div></li><li><span class="num">3</span><div class="step"><h4>Applied my design system skill to style it</h4><p>The skill supplied the colors, type scale, card shapes and spacing.</p><div class="chips"><span class="cmd">/apple-design</span></div></div></li><li><span class="num">4</span><div class="step"><h4>Built out project cards as I completed each AI Builder session</h4><p>Each finished build gets its own card, a step-by-step and documentation.</p><div class="chips"><span class="chip">9 planned cards</span></div></div></li></ol></template>
+  <template id="t-portfolio-docs">
+<section class="doc"><h4>Techniques used</h4>
+  <ul class="plain tech">
+    <li><b>One self-contained HTML file.</b> All the CSS and JavaScript live inline, so it opens anywhere with a double-click.</li>
+    <li><b>Design tokens.</b> Every color, radius and shadow is a CSS custom property, taken from my design skill.</li>
+    <li><b>Light and dark mode.</b> The page follows the visitor's device with <code>prefers-color-scheme</code>.</li>
+    <li><b>Native popups.</b> The browser's <code>dialog</code> element handles focus, the Esc key and the backdrop.</li>
+    <li><b>Template-based content.</b> Each popup's content sits in a <code>template</code> tag and is shown on click.</li>
+    <li><b>Responsive grid.</b> CSS grid with auto-fit columns reflows from phone to desktop without breakpoints.</li>
+    <li><b>Animated background.</b> A fixed layer behind the content, built from CSS keyframes and a little vanilla JavaScript, with no libraries.</li>
+    <li><b>Motion and accessibility.</b> The animation pauses when the tab is hidden and turns off for visitors who prefer reduced motion. Links have descriptive hidden labels.</li>
+    <li><b>Tested before saving.</b> I checked every popup in a headless browser at desktop and phone widths, in light and dark mode.</li>
+  </ul></section>
+<section class="doc"><h4>Key prompts to build your own</h4>
+  <p class="note">Adapt the bracketed parts. Order matters: content first, style second, polish last.</p>
+  <ol class="prompts">
+    <li><span>1. Scaffold</span><div class="prompt"><code>Build me a complete portfolio website as a single self-contained HTML file. Interview me about any information you don&#x27;t have before building. Include a hero, an About section, a Work section, a grid of project cards with popups, and a contact footer.</code><button type="button" data-copy>Copy</button></div></li>
+    <li><span>2. Capture a style</span><div class="prompt"><code>Use /skill-creator to build a design skill called [skill-name] from [website URL]. Open the site and pull its design straight into the skill: primary and accent colors with exact hex codes, fonts and type sizes, layout and spacing, and 5 words that capture the vibe. Don&#x27;t run evals.</code><button type="button" data-copy>Copy</button></div></li>
+    <li><span>3. Apply it</span><div class="prompt"><code>Style my portfolio with my design skill, /[skill-name]. Read the skill before writing any CSS. Keep the content already in Hero, About and Work and only restyle it.</code><button type="button" data-copy>Copy</button></div></li>
+    <li><span>4. Add polish</span><div class="prompt"><code>Add an animated background as a position: fixed layer behind all content, using only CSS keyframes and vanilla JS. Before building, ask me 3-4 short questions about mood, movement style, color palette, and how subtle or bold it should be.</code><button type="button" data-copy>Copy</button></div></li>
+    <li><span>5. Fill in a project card</span><div class="prompt"><code>Build out the [project name] card. Its How I Built This popup should be a visual step-by-step, and its Documentation popup should list [what to include]. Keep every other card as Coming Soon.</code><button type="button" data-copy>Copy</button></div></li>
+  </ol></section>
+</template>
+
+<script>
+  const dlg = document.getElementById('dlg'), body = document.getElementById('dlg-body');
+  document.querySelectorAll('[data-kind]').forEach(btn => btn.addEventListener('click', () => {
+    document.getElementById('dlg-title').textContent = btn.dataset.kind;
+    document.getElementById('dlg-sub').textContent = btn.dataset.project;
+    const t = document.getElementById('t-' + btn.dataset.key);
+    body.replaceChildren(...(t ? [t.content.cloneNode(true)] : []));
+    body.scrollTop = 0;
+    dlg.showModal();
+  }));
+  dlg.querySelector('.close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-copy]'); if (!b) return;
+    const text = b.closest('.prompt').querySelector('code').textContent, old = b.textContent;
+    const done = msg => { b.textContent = msg; setTimeout(() => b.textContent = old, 1600); };
+    try { navigator.clipboard.writeText(text).then(() => done('Copied'), () => done('Select to copy')); } catch (err) { done('Select to copy'); }
+  });
+
+  // Background: pause when the tab is hidden, drift slightly with the pointer, and one blob follows the cursor
+  const bg = document.querySelector('.bg');
+  document.addEventListener('visibilitychange', () => bg.classList.toggle('paused', document.hidden));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const layers = [...bg.querySelectorAll('.b1,.b2,.b3')], chaser = bg.querySelector('.b4');
+    let tx = 0, ty = 0, cx = 0, cy = 0, px = 0, py = 0, bx = 0, by = 0, seen = false;
+    addEventListener('pointermove', e => {
+      tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; px = e.clientX; py = e.clientY;
+      if (!seen) { seen = true; bx = px; by = py; chaser.classList.add('on'); }
+    });
+    (function tick() {
+      cx += (tx - cx) * .03; cy += (ty - cy) * .03;
+      layers.forEach((el, i) => el.style.translate = (cx * (i + 1) * -24) + 'px ' + (cy * (i + 1) * -24) + 'px');
+      bx += (px - bx) * .07; by += (py - by) * .07;
+      chaser.style.transform = 'translate3d(' + (bx - chaser.offsetWidth / 2) + 'px,' + (by - chaser.offsetHeight / 2) + 'px,0)';
+      requestAnimationFrame(tick);
+    })();
+  }
+
+  // Highlight the current section in the top nav and the left slider
+  const ids = ['about', 'work', 'experience', 'projects', 'contact'];
+  const secs = ids.map(id => document.getElementById(id));
+  const links = [...document.querySelectorAll('[data-sec]')];
+  let spyQueued = false;
+  function spy() {
+    spyQueued = false;
+    let cur = ids[0];
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.4) cur = ids[i]; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = ids[ids.length - 1];
+    links.forEach(a => { const top = a.closest('.topnav') && cur === 'experience' ? 'work' : cur; a.classList.toggle('active', a.dataset.sec === top); });
+  }
+  addEventListener('scroll', () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }, { passive: true });
+  addEventListener('resize', spy); spy();
+
+  // Widgets: build progress bar (counts the cards on the page) and a rotating "Up next" tag
+  (function () {
+    const cards = document.querySelectorAll('#projects .grid > li'), done = document.querySelectorAll('#projects .chip.done').length;
+    const prog = document.querySelector('.prog'), fill = prog.querySelector('i');
+    prog.querySelector('b').textContent = done + ' of ' + cards.length + ' builds complete';
+    prog.setAttribute('role', 'img'); prog.setAttribute('aria-label', done + ' of ' + cards.length + ' builds complete');
+    const pct = (done / cards.length * 100) + '%';
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { fill.style.width = pct; ob.disconnect(); } }, { threshold: .6 }).observe(prog);
+    } else fill.style.width = pct;
+    const rot = document.querySelector('.rot');
+    const next = [...document.querySelectorAll('#projects .chip:not(.done)')].map(c => c.parentElement.querySelector('h3').textContent);
+    if (rot && next.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let i = 0; rot.textContent = next[0];
+      setInterval(() => {
+        if (document.hidden) return;
+        rot.classList.add('out');
+        setTimeout(() => { i = (i + 1) % next.length; rot.textContent = next[i]; rot.classList.remove('out'); }, 300);
+      }, 2600);
+    }
+  })();
+</script>
+</body>
+</html>
